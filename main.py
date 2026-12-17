@@ -24,10 +24,28 @@ TEXT = (
 )
 
 
-def main() -> None:
-    words = TEXT.split()
+def validate(text: str) -> list[str]:
+    """Validate entry structure and limits; return its words.
+
+    Checks the two-line Formula/Example shape, the three fill-in slots,
+    and the bounty limits (<40 words, 1-280 chars) before anything is
+    written, so a malformed edit fails loudly instead of shipping.
+    """
+    lines = text.splitlines()
+    assert len(lines) == 2, f"entry must be exactly 2 lines, got {len(lines)}"
+    assert lines[0].startswith("Formula: "), "first line must start 'Formula: '"
+    assert lines[1].startswith("Example: "), "second line must start 'Example: '"
+    for slot in ("[Name]", "[problem]", "[specific fix]"):
+        assert slot in lines[0], f"formula line is missing slot {slot}"
+    assert text == text.strip(), "entry must not have leading/trailing whitespace"
+    words = text.split()
     assert len(words) < 40, f"entry must be under 40 words, got {len(words)}"
-    assert 1 <= len(TEXT) <= 280, f"entry must be 1-280 chars, got {len(TEXT)}"
+    assert 1 <= len(text) <= 280, f"entry must be 1-280 chars, got {len(text)}"
+    return words
+
+
+def main() -> None:
+    words = validate(TEXT)
 
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
